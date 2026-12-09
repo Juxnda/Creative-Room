@@ -1,5 +1,5 @@
-import { Suspense, useCallback, useEffect, useRef } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, OrbitControls, OrthographicCamera, useProgress } from '@react-three/drei'
 import { Bloom, EffectComposer } from '@react-three/postprocessing'
 import { Box3, Color, Vector3, type Object3D, type OrthographicCamera as OrthoCam } from 'three'
@@ -7,6 +7,8 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import gsap from 'gsap'
 import { useRoom } from '../stores/useRoom'
 import { RoomModel } from './RoomModel'
+import { panelWidth } from '../ui/Panel'
+import { onFrameRendered } from '../lib/capture'
 
 // Cámara isométrica: la misma posición y dirección que la cámara de Blender (Camera_Iso).
 const CAM_POS = new Vector3(-9.5, 8.6, 9.5)
@@ -16,7 +18,7 @@ const BG = { night: new Color('#1d1a3a'), day: new Color('#bdb8d2') }
 // las transiciones siguen el reloj real aunque un cuadro tarde (p. ej. al cargar texturas)
 gsap.ticker.lagSmoothing(0)
 
-function CameraRig({ root }: { root: React.RefObject<Object3D | null> }): React.JSX.Element {
+function CameraRig({ root }: { root: Object3D | null }): React.JSX.Element {
   const controls = useRef<OrbitControlsImpl>(null)
   const { camera, size } = useThree()
   const active = useRoom((s) => s.active)
@@ -28,14 +30,21 @@ function CameraRig({ root }: { root: React.RefObject<Object3D | null> }): React.
     if (!ctl) return
     let target = HOME_TARGET.clone()
     let zoom = baseZoom
-    const obj = active ? root.current?.getObjectByName(active) : null
+    const obj = active && active !== 'ajustes' ? root?.getObjectByName(active) : null
+    const pw = panelWidth(active, size.width)
+    const free = Math.max(240, size.width - pw)
     if (obj) {
       const box = new Box3().setFromObject(obj)
       target = box.getCenter(new Vector3())
       const extent = box.getSize(new Vector3()).length()
-      zoom = Math.min(baseZoom * 3.2, Math.max(baseZoom * 1.4, Math.min(size.width, size.height) / (extent * 2.4)))
-      // dejar espacio al panel de la derecha
-      target.add(new Vector3(0.35, 0, 0.35).multiplyScalar(extent * 0.35))
+      const fit = Math.min(free, size.height) / (extent * 2.4)
+      zoom = Math.min(baseZoom * 3.2, Math.max(baseZoom * 1.2, fit))
+    }
+    // correr la vista para que el objeto quede centrado en el espacio libre a la izquierda del panel
+    if (active && pw < size.width) {
+      const fwd = HOME_TARGET.clone().sub(CAM_POS).normalize()
+      const right = fwd.cross(new Vector3(0, 1, 0)).normalize()
+      target.add(right.multiplyScalar(pw / 2 / zoom))
     }
     const offset = CAM_POS.clone().sub(HOME_TARGET)
     const state = { tx: ctl.target.x, ty: ctl.target.y, tz: ctl.target.z, zoom: cam.zoom }
@@ -53,6 +62,9 @@ function CameraRig({ root }: { root: React.RefObject<Object3D | null> }): React.
       tween.kill()
     }
   }, [active, baseZoom, camera, root, size.height, size.width])
+
+  // después de cada cuadro (y del bloom) se puede leer el lienzo para una captura
+  useFrame(({ gl }) => onFrameRendered(gl.domElement), 2)
 
   return (
     <>
@@ -103,18 +115,15 @@ export function LoadingOverlay(): React.JSX.Element | null {
 
 export function RoomScene(): React.JSX.Element {
   const close = useRoom((s) => s.close)
-  const root = useRef<Object3D | null>(null)
-  const onReady = useCallback((o: Object3D) => {
-    root.current = o
-  }, [])
+  const [root, setRoot] = useState<Object3D | null>(null)
 
   return (
     // flat: los mapas ya traen el tono de color aplicado, así que no se vuelve a aplicar
-    <Canvas flat dpr={[1, 2]} onPointerMissed={close} gl={{ antialias: true }}>
+    <Canvas flat dpr={[1, 2]} onPointerMissed={() => !useRoom.getState().focusMode && close()} gl={{ antialias: true }}>
       <Background />
       <CameraRig root={root} />
       <Suspense fallback={null}>
-        <RoomModel onReady={onReady} />
+        <RoomModel onReady={setRoot} />
         {/* sombras de contacto en tiempo real: siguen a los muebles en el modo editor */}
         <ContactShadows position={[0, 0.03, 0]} scale={5.2} resolution={1024} blur={2.4} far={1.2} opacity={0.55} color="#1a1530" frames={1} />
       </Suspense>

@@ -1,5 +1,8 @@
 import { LoadingOverlay, RoomScene } from './scene/RoomScene'
 import { Panel } from './ui/Panel'
+import { Hud, QuickNote, Services, Toasts } from './ui/Overlays'
+import { MiniPlayer } from './modules/music/MiniPlayer'
+import { FocusOverlay } from './modules/tasks/FocusOverlay'
 
 export default function App(): React.JSX.Element {
   return (
@@ -7,9 +10,12 @@ export default function App(): React.JSX.Element {
       <RoomScene />
       <LoadingOverlay />
       <Panel />
-      <footer className="hud">
-        Pasa el mouse sobre un objeto y haz clic · teclas 1–9 · Esc para cerrar · la lámpara cambia entre día y noche
-      </footer>
+      <Hud />
+      <MiniPlayer />
+      <FocusOverlay />
+      <QuickNote />
+      <Toasts />
+      <Services />
     </main>
   )
 }

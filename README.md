@@ -2,7 +2,7 @@
 
 Una habitación isométrica en 3D para Windows donde cada objeto abre una herramienta creativa o de descanso.
 
-> Estado: **habitación 3D terminada**. El modelo detallado de Blender ya corre en la app con iluminación horneada de noche y de día. Los módulos de cada objeto son el siguiente paso.
+> Estado: **v1 funcional**. La habitación 3D corre con iluminación horneada de noche y de día, y los 11 objetos abren su herramienta. 📖 [Guía de uso](docs/GUIA.md)
 
 ![Creative Room de noche](blender/renders/iluminacion_noche.png)
 
@@ -24,7 +24,7 @@ Una habitación isométrica en 3D para Windows donde cada objeto abre una herram
 
 ## Tecnología
 
-Electron · React · TypeScript · Three.js con React Three Fiber · Zustand · Blender para el modelado.
+Electron · React · TypeScript · Three.js con React Three Fiber · Zustand · Excalidraw · Open-Meteo · Blender para el modelado.
 Todo es gratuito y de código abierto. El proyecto no tiene ningún costo.
 
 ## Cómo ejecutarlo
@@ -51,8 +51,12 @@ Otros comandos:
 
 - Pasa el mouse sobre un objeto para resaltarlo y haz clic para abrir su módulo. La cámara viaja hasta el objeto.
 - Clic en la lámpara de la mesa de noche: cambia entre día y noche.
-- Teclas `1`–`9`: abren los objetos directamente.
+- Teclas `0`–`9`: abren los objetos directamente.
 - `Esc` o clic en el fondo: cierra el panel.
+- `Ctrl+Shift+N`: nota rápida desde cualquier lugar.
+- ⚙️ arriba a la izquierda: ajustes (clave de YouTube, pomodoro, luz automática).
+
+La explicación de cada herramienta está en la [guía de uso](docs/GUIA.md).
 - Arrastra con el mouse para girar un poco la vista y usa la rueda para acercar.
 
 ## Estructura
@@ -62,9 +66,11 @@ src/
   main/        proceso principal de Electron (ventana, protocolo app://)
   preload/     puente seguro entre la ventana y el sistema
   renderer/    interfaz en React
-    src/scene/        escena 3D
-    src/ui/           paneles
-    src/stores/       estado global
+    src/scene/        escena 3D (habitación, pantalla del monitor)
+    src/ui/           panel, avisos, nota rápida, piezas comunes
+    src/modules/      una carpeta por herramienta (music, board, rest, library, tasks…)
+    src/stores/       estado global y datos guardados
+    src/lib/          sonido, colores, tiempo, almacenamiento
     src/objectRegistry.ts   objeto 3D → módulo
 src/renderer/public/
   models/room.glb      habitación exportada (Draco)

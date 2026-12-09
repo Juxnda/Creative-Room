@@ -32,7 +32,7 @@ export const ROOM_OBJECTS: RoomObject[] = [
   { id: 'obj_reloj', label: 'Reloj', module: 'Calendario y alarmas', description: 'Eventos, alarmas y recordatorios.', hotkey: '7' },
   { id: 'obj_planta', label: 'Planta', module: 'Hábitos', description: 'La planta crece con la racha de tus hábitos.', hotkey: '8' },
   { id: 'obj_ventana', label: 'Ventana', module: 'Clima', description: 'Clima real y hora del día.', hotkey: '9' },
-  { id: 'obj_camara', label: 'Cámara', module: 'Galería', description: 'Tus trabajos terminados y capturas de la habitación.' },
+  { id: 'obj_camara', label: 'Cámara', module: 'Galería', description: 'Tus trabajos terminados y capturas de la habitación.', hotkey: '0' },
   { id: 'obj_figuritas', label: 'Figuritas', module: 'Logros', description: 'Logros y estadísticas.' }
 ]
 

@@ -4,13 +4,26 @@ import { useGLTF, useTexture } from '@react-three/drei'
 import { Color, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, type Object3D } from 'three'
 import { isObjectId, type ObjectId } from '../objectRegistry'
 import { useRoom } from '../stores/useRoom'
+import { useHabits } from '../stores/data'
 import { BakedMaterial } from './BakedMaterial'
+import { MonitorScreen } from './MonitorScreen'
+import { plantHealth } from '../modules/habits/HabitsModule'
+import { describe, useWeather } from '../modules/weather/weather'
 
 const MODEL = '/models/room.glb'
 const DRACO = '/draco/'
 // piezas que no se hornean: el vidrio es transparente y la vista exterior cambia de color con el modo
 const UNBAKED = new Set(['win_glass', 'win_outside'])
-const OUTSIDE = { night: new Color('#2c3d7a'), day: new Color('#9fd3a8') }
+// color del exterior según el cielo real (si hay ciudad elegida) y el modo día/noche
+type Sky = ReturnType<typeof describe>['sky']
+const SKY: Record<Sky, { night: Color; day: Color }> = {
+  clear: { night: new Color('#2c3d7a'), day: new Color('#9fd3e6') },
+  cloudy: { night: new Color('#2a3052'), day: new Color('#aab5c0') },
+  rain: { night: new Color('#222a42'), day: new Color('#7f8ea0') },
+  storm: { night: new Color('#1a1e30'), day: new Color('#5d6578') },
+  snow: { night: new Color('#4a5a82'), day: new Color('#e2e9f0') },
+  fog: { night: new Color('#383f5e'), day: new Color('#c6cbd0') }
+}
 
 /** Busca el objeto interactivo (obj_*) al que pertenece una pieza del modelo. */
 export function findObjectId(o: Object3D | null): ObjectId | null {
@@ -55,7 +68,7 @@ export function RoomModel({ onReady }: { onReady?: (root: Object3D) => void }): 
       if (m.name === 'win_glass') {
         m.material = new MeshPhysicalMaterial({ color: '#cfe3f5', transparent: true, opacity: 0.18, roughness: 0.05 })
       } else if (m.name === 'win_outside') {
-        outside = new MeshBasicMaterial({ color: OUTSIDE.night.clone() })
+        outside = new MeshBasicMaterial({ color: SKY.clear.night.clone() })
         m.material = outside
       }
     }
@@ -64,14 +77,35 @@ export function RoomModel({ onReady }: { onReady?: (root: Object3D) => void }): 
 
   useEffect(() => onReady?.(scene), [scene, onReady])
 
+  const plant = useMemo(() => scene.getObjectByName('obj_planta') ?? null, [scene])
+  const screen = useMemo(() => scene.getObjectByName('monitor_screen') ?? null, [scene])
+  const habits = useHabits((s) => s.habits)
+  const health = useMemo(() => plantHealth(habits), [habits])
+  const weather = useWeather((s) => s.data)
+  const sky: Sky = weather ? describe(weather.code).sky : 'clear'
+
   const mixRef = useRef(0)
+  const growRef = useRef(health)
+  const skyColor = useRef({ night: SKY.clear.night.clone(), day: SKY.clear.day.clone() })
   const hoverRef = useRef(new Map<ObjectId, number>())
   useFrame((_, delta) => {
     const { mode, hovered } = useRoom.getState()
     const k = Math.min(1, delta * 2.2)
     mixRef.current += ((mode === 'day' ? 1 : 0) - mixRef.current) * k
     for (const mat of all) mat.uniforms.uMix.value = mixRef.current
-    if (outside) outside.color.lerpColors(OUTSIDE.night, OUTSIDE.day, mixRef.current)
+    if (outside) {
+      skyColor.current.night.lerp(SKY[sky].night, k * 0.5)
+      skyColor.current.day.lerp(SKY[sky].day, k * 0.5)
+      outside.color.lerpColors(skyColor.current.night, skyColor.current.day, mixRef.current)
+    }
+    // la planta crece o se marchita con tus hábitos
+    if (plant) {
+      growRef.current += (health - growRef.current) * Math.min(1, delta * 1.5)
+      const g = growRef.current
+      plant.scale.set(0.9 + 0.14 * g, 0.78 + 0.3 * g, 0.9 + 0.14 * g)
+      const wilt = Math.max(0, Math.min(0.75, (0.6 - g) * 2.2))
+      for (const mat of byObject.get('obj_planta') ?? []) mat.uniforms.uWilt.value = wilt
+    }
     const hk = Math.min(1, delta * 10)
     byObject.forEach((mats, id) => {
       const cur = hoverRef.current.get(id) ?? 0
@@ -99,7 +133,12 @@ export function RoomModel({ onReady }: { onReady?: (root: Object3D) => void }): 
     open(id)
   }
 
-  return <primitive object={scene} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} />
+  return (
+    <>
+      <primitive object={scene} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} />
+      {screen && <MonitorScreen screen={screen} />}
+    </>
+  )
 }
 
 useGLTF.preload(MODEL, DRACO)

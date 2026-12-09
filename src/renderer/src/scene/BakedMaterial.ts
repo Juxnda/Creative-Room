@@ -14,7 +14,8 @@ export class BakedMaterial extends ShaderMaterial {
         uNight: { value: night },
         uDay: { value: day },
         uMix: { value: 0 },
-        uHover: { value: 0 }
+        uHover: { value: 0 },
+        uWilt: { value: 0 }
       },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
@@ -28,9 +29,13 @@ export class BakedMaterial extends ShaderMaterial {
         uniform sampler2D uDay;
         uniform float uMix;
         uniform float uHover;
+        uniform float uWilt;
         varying vec2 vUv;
         void main() {
           vec3 c = mix(texture2D(uNight, vUv).rgb, texture2D(uDay, vUv).rgb, uMix);
+          // planta marchita: menos saturación y un tono pardo
+          float l = dot(c, vec3(0.299, 0.587, 0.114));
+          c = mix(c, vec3(l) * vec3(1.12, 0.92, 0.62), uWilt);
           c = c * (1.0 + 0.22 * uHover) + vec3(0.03, 0.025, 0.05) * uHover;
           gl_FragColor = vec4(c, 1.0);
           #include <colorspace_fragment>
