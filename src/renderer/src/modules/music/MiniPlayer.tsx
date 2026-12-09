@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Pause, Play, Power, SkipBack, SkipForward, SpeakerHigh } from '@phosphor-icons/react'
 import { useMusic } from '../../stores/data'
 import { usePlayer } from './player'
 
@@ -158,44 +159,62 @@ export function MiniPlayer(): React.JSX.Element | null {
   }
 
   const title = track?.title ?? local?.title ?? ''
-  const fmt = (s: number): string => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '–:––')
+  const isLive = p.live || progress.d >= 12 * 3600
+  const fmt = (s: number): string => (isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '-:--')
+  const thumb = track?.thumb
 
+  // Tocadiscos: el plato gira y el brazo baja cuando suena algo.
   return (
-    <div className={`mini ${hasSomething ? '' : 'is-hidden'} ${p.miniCollapsed ? 'is-collapsed' : ''}`}>
-      <div className="mini__video" ref={host} style={{ display: p.source === 'youtube' ? undefined : 'none' }} />
-      {p.source === 'local' && <div className="mini__vinyl">💿</div>}
-      <audio ref={audioEl} onEnded={() => usePlayer.getState().next()} hidden />
-      <div className="mini__body">
-        <div className="mini__title" title={title}>
-          {(p.live || progress.d >= 12 * 3600) && <span className="badge badge--live">EN VIVO</span>} {title || 'Nada sonando'}
+    <div className={`deck ${hasSomething ? '' : 'is-hidden'} ${p.playing ? 'is-playing' : ''}`}>
+      <div className="deck__platter">
+        <div className="deck__record">
+          <div className="deck__label" style={thumb ? { backgroundImage: `url(${thumb})` } : undefined} />
         </div>
-        {error && <div className="mini__error">{error}</div>}
-        {!p.live && progress.d < 12 * 3600 && (
-          <div className="mini__progress">
+        <div className="deck__arm" aria-hidden>
+          <span className="deck__pivot" />
+          <span className="deck__tube" />
+          <span className="deck__head" />
+        </div>
+      </div>
+      <div className="deck__side">
+        <div className="deck__screen" ref={host} style={{ display: p.source === 'youtube' ? undefined : 'none' }} />
+        {p.source === 'local' && <div className="deck__screen deck__screen--local">Archivo local</div>}
+        <audio ref={audioEl} onEnded={() => usePlayer.getState().next()} hidden />
+        <div className="deck__lcd" title={title}>
+          {isLive && <span className="deck__live">EN VIVO</span>}
+          <span className="deck__title">{error ?? (title || 'Nada sonando')}</span>
+        </div>
+        {!isLive && (
+          <div className="deck__progress">
             <span>{fmt(progress.t)}</span>
-            <input type="range" min={0} max={Math.max(1, progress.d)} value={progress.t} onChange={(e) => playerControls.seek?.(Number(e.target.value))} />
+            <input type="range" min={0} max={Math.max(1, progress.d)} value={progress.t} onChange={(e) => playerControls.seek?.(Number(e.target.value))} aria-label="Posición" />
             <span>{fmt(progress.d)}</span>
           </div>
         )}
-        <div className="mini__controls">
-          <button className="icon-btn" onClick={p.prev} title="Anterior">⏮</button>
-          <button className="icon-btn icon-btn--big" onClick={() => p.setPlaying(!p.playing)} title={p.playing ? 'Pausa' : 'Reproducir'}>
-            {p.playing ? '⏸' : '▶'}
+        <div className="deck__keys">
+          <button className="key" onClick={p.prev} title="Anterior" aria-label="Anterior">
+            <SkipBack weight="fill" />
           </button>
-          <button className="icon-btn" onClick={p.next} title="Siguiente">⏭</button>
-          <input className="mini__vol" type="range" min={0} max={100} value={p.volume} onChange={(e) => p.set({ volume: Number(e.target.value) })} title="Volumen" />
-          <button className="icon-btn" onClick={() => p.set({ miniCollapsed: !p.miniCollapsed })} title={p.miniCollapsed ? 'Agrandar' : 'Achicar'}>
-            {p.miniCollapsed ? '⤢' : '⤡'}
+          <button className="key key--main" onClick={() => p.setPlaying(!p.playing)} title={p.playing ? 'Pausa' : 'Reproducir'} aria-label={p.playing ? 'Pausa' : 'Reproducir'}>
+            {p.playing ? <Pause weight="fill" /> : <Play weight="fill" />}
           </button>
+          <button className="key" onClick={p.next} title="Siguiente" aria-label="Siguiente">
+            <SkipForward weight="fill" />
+          </button>
+          <label className="deck__vol" title="Volumen">
+            <SpeakerHigh weight="bold" />
+            <input type="range" min={0} max={100} value={p.volume} onChange={(e) => p.set({ volume: Number(e.target.value) })} aria-label="Volumen" />
+          </label>
           <button
-            className="icon-btn"
+            className="key key--ghost"
             onClick={() => {
               p.setPlaying(false)
               p.stop()
             }}
-            title="Cerrar reproductor"
+            title="Apagar"
+            aria-label="Apagar el reproductor"
           >
-            ✕
+            <Power weight="bold" />
           </button>
         </div>
       </div>

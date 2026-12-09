@@ -1,0 +1,348 @@
+/* =========================================================
+   Vinilos: el panel es la funda de un disco y el reproductor un tocadiscos.
+   Paleta tomada de una funda de jazz impresa: azul tinta, crema y naranja.
+   ========================================================= */
+:root {
+  --vn-sleeve: #1d2a5c;
+  --vn-sleeve-deep: #141d44;
+  --vn-cream: #f3ead7;
+  --vn-cream-dim: rgba(243, 234, 215, 0.62);
+  --vn-cream-faint: rgba(243, 234, 215, 0.16);
+  --vn-orange: #ff7a3d;
+  --vn-ink: #121736;
+  --vn-tape: #c42a3a;
+  --vn-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- la funda ---------- */
+.panel.panel--obj_vinilos {
+  border: none;
+  border-radius: 3px;
+  backdrop-filter: none;
+  color: var(--vn-cream);
+  font-family: 'CR Sans', 'Segoe UI', sans-serif;
+  background:
+    /* desgaste del disco marcado en el cartón */
+    radial-gradient(circle at 34% 58%, transparent 0 41%, rgba(243, 234, 215, 0.045) 41.4% 42.2%, transparent 42.6%),
+    /* círculo impreso de la portada */
+    radial-gradient(circle at 104% -6%, var(--vn-orange) 0 150px, transparent 151px),
+    radial-gradient(circle at 104% -6%, transparent 0 172px, rgba(243, 234, 215, 0.9) 173px 178px, transparent 179px),
+    var(--vn-grain),
+    linear-gradient(160deg, var(--vn-sleeve), var(--vn-sleeve-deep));
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+  box-shadow:
+    0 40px 90px rgba(6, 8, 24, 0.6),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 0 60px rgba(0, 0, 0, 0.35);
+  animation: sleeve-in 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+@keyframes sleeve-in {
+  from { opacity: 0; transform: translateX(40px) rotate(1.2deg); }
+  to { opacity: 1; transform: none; }
+}
+.panel--obj_vinilos .panel__header { padding: 26px 30px 6px; }
+.panel--obj_vinilos .panel__eyebrow {
+  font-family: 'CR Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--vn-cream-dim);
+}
+.panel--obj_vinilos .panel__eyebrow::after { content: '  /  CR-001  /  33⅓ RPM'; white-space: pre; }
+.panel--obj_vinilos .panel__title {
+  font-family: 'CR Display', 'Segoe UI', sans-serif;
+  font-weight: 400;
+  font-size: 68px;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  margin-top: 8px;
+  color: var(--vn-cream);
+}
+.panel--obj_vinilos .panel__close {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--vn-ink);
+  color: var(--vn-cream);
+  font-size: 14px;
+}
+.panel--obj_vinilos .panel__close:hover { background: var(--vn-cream); color: var(--vn-ink); }
+.panel--obj_vinilos .panel__content { padding: 6px 30px 28px; }
+
+.sleeve { display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; }
+.sleeve__body { display: flex; flex-direction: column; gap: 16px; animation: side-flip 0.35s ease-out; }
+@keyframes side-flip {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- lados del disco (pestañas) ---------- */
+.sides { display: flex; gap: 8px; flex-wrap: wrap; }
+.side {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 5px 16px 5px 5px; border-radius: 999px;
+  border: 1.5px solid var(--vn-cream-faint); background: transparent;
+  color: var(--vn-cream); font: 600 14px 'CR Sans', sans-serif; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+.side:hover { border-color: var(--vn-cream-dim); }
+.side:active { transform: scale(0.97); }
+.side__letter {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--vn-cream); color: var(--vn-ink); font: 16px/1 'CR Display', sans-serif;
+}
+.side.is-active { background: var(--vn-orange); border-color: var(--vn-orange); color: var(--vn-ink); }
+.side.is-active .side__letter { background: var(--vn-ink); color: var(--vn-orange); }
+
+/* ---------- cinta rotuladora (buscador) ---------- */
+.dymo {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  height: 54px; padding: 0 74px 0 18px; margin-right: 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 40%, rgba(0, 0, 0, 0.18)),
+    var(--vn-tape);
+  border-radius: 3px; transform: rotate(-0.6deg);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+.dymo::before, .dymo::after { /* cortes en las puntas de la cinta */
+  content: ''; position: absolute; top: 0; bottom: 0; width: 8px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), transparent);
+}
+.dymo::before { left: 0; }
+.dymo::after { right: 0; transform: scaleX(-1); }
+.dymo__icon { flex: none; color: rgba(255, 255, 255, 0.75); font-size: 18px; }
+.dymo__input {
+  flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent;
+  color: #fff; font: 15px 'CR Mono', monospace; text-transform: uppercase; letter-spacing: 0.14em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+.dymo__input::placeholder { color: rgba(255, 255, 255, 0.6); }
+.dymo__input--name { flex: 0 0 150px; border-right: 1px dashed rgba(255, 255, 255, 0.35); }
+.dymo--small { height: 44px; transform: rotate(0.4deg); padding-right: 92px; }
+.dymo--small .dymo__input { font-size: 13px; }
+
+.sticker {
+  position: absolute; right: -12px; top: 50%;
+  width: 78px; height: 78px; margin-top: -39px; border-radius: 50%; border: none;
+  background: var(--vn-orange); color: var(--vn-ink);
+  font: 18px/1 'CR Display', sans-serif; cursor: pointer;
+  transform: rotate(9deg); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sticker:hover:not(:disabled) { transform: rotate(-4deg) scale(1.05); }
+.sticker:active:not(:disabled) { transform: rotate(0) scale(0.96); }
+.sticker:disabled { opacity: 0.55; cursor: default; }
+.sticker--small { width: 64px; height: 64px; margin-top: -32px; font-size: 14px; }
+
+/* ---------- lista de canciones como contraportada ---------- */
+.side-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font: 11px 'CR Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: var(--vn-cream-dim);
+}
+.side-head--title { text-transform: none; letter-spacing: 0; }
+.record-title {
+  font: 34px/1 'CR Display', sans-serif !important; color: var(--vn-cream); padding: 2px 6px !important;
+}
+.tracklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tl { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 6px; border-radius: 6px; transition: background 0.15s; }
+.tl:hover { background: rgba(243, 234, 215, 0.06); }
+.tl.is-active { background: rgba(255, 122, 61, 0.12); }
+.tl__main { flex: 1; min-width: 0; display: grid; grid-template-columns: 40px 52px 1fr; align-items: center; gap: 12px; border: none; background: none; color: inherit; cursor: pointer; text-align: left; padding: 0; }
+.tl__n { font: 12px 'CR Mono', monospace; color: var(--vn-cream-dim); text-align: right; display: flex; justify-content: flex-end; }
+.tl__spin { color: var(--vn-orange); font-size: 18px; animation: spin 1.8s linear infinite; }
+.tl__cover { width: 52px; height: 52px; object-fit: cover; border-radius: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35); }
+.tl__text { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.tl__title { font: 600 15px 'CR Sans', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl.is-active .tl__title { color: var(--vn-orange); }
+.tl__sub { font: 11px 'CR Mono', monospace; color: var(--vn-cream-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl__actions { display: flex; align-items: center; gap: 2px; flex: none; opacity: 0.55; transition: opacity 0.15s; }
+.tl:hover .tl__actions, .tl.is-active .tl__actions { opacity: 1; }
+.tl__icon, .tl__add, .tl__grip {
+  position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: none; background: transparent; color: var(--vn-cream); cursor: pointer; font-size: 15px;
+}
+.tl__icon:hover, .tl__add:hover { background: var(--vn-cream); color: var(--vn-ink); }
+.tl__icon.btn--danger { background: var(--danger) !important; }
+.tl__grip { cursor: grab; color: var(--vn-cream-dim); }
+.tl__add select { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tl__add.is-done { background: var(--vn-orange); color: var(--vn-ink); }
+
+.ink-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+  border: 1.5px solid var(--vn-cream-faint); background: transparent; color: var(--vn-cream);
+  font: 600 13px 'CR Sans', sans-serif; cursor: pointer; transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.ink-btn:hover:not(:disabled) { border-color: var(--vn-cream); }
+.ink-btn:disabled { opacity: 0.4; cursor: default; }
+.ink-btn--solid { background: var(--vn-cream); color: var(--vn-ink); border-color: var(--vn-cream); }
+.ink-btn--solid:hover:not(:disabled) { background: var(--vn-orange); border-color: var(--vn-orange); }
+
+/* ---------- inserto de papel (mensajes y vacíos) ---------- */
+.liner-note {
+  align-self: flex-start; max-width: 520px; padding: 18px 22px; border-radius: 2px;
+  background: var(--vn-grain), var(--vn-cream); background-blend-mode: multiply;
+  color: var(--vn-ink); transform: rotate(-0.8deg); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.liner-note p { margin: 0; font-size: 14px; line-height: 1.5; }
+.liner-note h3 { margin: 0 0 6px; font: 30px/1 'CR Display', sans-serif; font-weight: 400; }
+.liner-note--empty { margin-top: 18px; }
+.liner-note__link { margin-top: 10px; border: none; background: none; padding: 0; color: var(--vn-tape); font: 700 14px 'CR Sans', sans-serif; cursor: pointer; }
+
+/* ---------- cajón de discos (mis listas) ---------- */
+.crate-layout { display: grid; grid-template-columns: 200px 1fr; gap: 22px; }
+.crate-layout__main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.crate { display: flex; flex-direction: column; gap: 5px; }
+.spine {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  height: 42px; padding: 0 12px; border: none; border-radius: 2px; cursor: pointer;
+  background: var(--spine); color: var(--vn-ink); text-align: left;
+  font: 12px 'CR Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em;
+  box-shadow: inset -8px 0 0 rgba(0, 0, 0, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.15);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s;
+}
+.spine:hover { transform: translateX(4px); }
+.spine.is-active { transform: translateX(14px); box-shadow: -8px 6px 16px rgba(0, 0, 0, 0.4), inset -8px 0 0 rgba(0, 0, 0, 0.12); }
+.spine__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spine__count { opacity: 0.6; }
+.spine--new { justify-content: center; background: transparent; color: var(--vn-cream); border: 1.5px dashed var(--vn-cream-faint); box-shadow: none; }
+
+/* ---------- sencillos (radios) ---------- */
+.singles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 26px 22px; }
+.single__sleeve {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: none; cursor: pointer;
+  background: var(--vn-ink); border-radius: 2px;
+}
+.single__sleeve img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); }
+.single__disc {
+  position: absolute; top: 4%; left: 4%; width: 92%; height: 92%; border-radius: 50%;
+  background: radial-gradient(circle, var(--vn-orange) 0 16%, #111 16.5% 17.5%, transparent 18%), repeating-radial-gradient(circle, #141414 0 1px, #262626 1px 3px);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.single__sleeve:hover .single__disc, .single.is-on .single__disc { transform: translateX(34%); }
+.single.is-on .single__disc { animation: disc-out-spin 2.4s linear infinite; }
+@keyframes disc-out-spin {
+  from { transform: translateX(34%) rotate(0); }
+  to { transform: translateX(34%) rotate(360deg); }
+}
+.single__meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; }
+.single__name { font: 600 14px 'CR Sans', sans-serif; }
+.stamp {
+  position: absolute; z-index: 2; left: 10px; bottom: 12px; padding: 4px 10px;
+  border: 2px solid var(--vn-orange); border-radius: 4px; color: var(--vn-orange); background: rgba(18, 23, 54, 0.8);
+  font: 13px 'CR Display', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transform: rotate(-6deg);
+}
+
+/* ---------- mi música ---------- */
+.record-drop {
+  display: flex; align-items: center; gap: 20px; padding: 20px 24px; border-radius: 4px; cursor: pointer;
+  border: 1.5px dashed var(--vn-cream-faint); color: var(--vn-cream-dim); font-size: 14px; line-height: 1.5;
+  transition: border-color 0.2s, background 0.2s;
+}
+.record-drop strong { color: var(--vn-cream); font: 22px 'CR Display', sans-serif; font-weight: 400; }
+.record-drop:hover, .record-drop.is-over { border-color: var(--vn-orange); background: rgba(255, 122, 61, 0.08); }
+.record-drop__disc {
+  flex: none; width: 74px; height: 74px; border-radius: 50%;
+  background: radial-gradient(circle, var(--vn-cream) 0 8%, var(--vn-orange) 8.5% 30%, transparent 30.5%), repeating-radial-gradient(circle, #141414 0 1px, #262626 1px 3px);
+  transition: transform 0.6s;
+}
+.record-drop:hover .record-drop__disc { transform: rotate(200deg); }
+.fineprint { margin: 0; font: 11px/1.6 'CR Mono', monospace; color: var(--vn-cream-dim); }
+
+/* ---------- el disco que asoma de la funda ---------- */
+.disc-slot {
+  position: absolute; left: -170px; top: 150px; width: 170px; height: 340px;
+  overflow: hidden; pointer-events: none;
+}
+.disc {
+  position: absolute; left: 0; top: 0; width: 340px; height: 340px; border-radius: 50%;
+  background:
+    conic-gradient(from 40deg, rgba(255, 255, 255, 0.0), rgba(255, 255, 255, 0.09) 10%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.07) 60%, rgba(255, 255, 255, 0) 72%),
+    repeating-radial-gradient(circle, #121212 0 1px, #1f1f1f 1px 3px);
+  box-shadow: 0 0 0 1px #000, 10px 10px 40px rgba(0, 0, 0, 0.5);
+  animation: disc-out 0.9s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.disc__label {
+  position: absolute; left: 50%; top: 50%; width: 36%; height: 36%; margin: -18% 0 0 -18%; border-radius: 50%;
+  display: grid; place-items: center; background: var(--vn-orange) center / cover;
+  box-shadow: 0 0 0 3px #111, inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  font: 28px 'CR Display', sans-serif; color: var(--vn-ink);
+}
+.disc__label::after { content: ''; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #0c0c0c; box-shadow: 0 0 0 2px rgba(243, 234, 215, 0.7); }
+.disc.is-spinning .disc__label { animation: spin 1.8s linear infinite; }
+@keyframes disc-out {
+  from { transform: translateX(170px); }
+  to { transform: none; }
+}
+
+/* =========================================================
+   Tocadiscos (mini reproductor)
+   ========================================================= */
+.deck {
+  position: absolute; left: 24px; bottom: 24px; z-index: 8;
+  display: grid; grid-template-columns: 150px 220px; gap: 14px; padding: 14px;
+  border-radius: 12px; color: var(--vn-cream);
+  background:
+    repeating-linear-gradient(94deg, rgba(0, 0, 0, 0.0) 0 7px, rgba(0, 0, 0, 0.06) 7px 9px, rgba(255, 255, 255, 0.03) 9px 13px),
+    linear-gradient(160deg, #7a4a2b, #4f2d19);
+  box-shadow: 0 24px 60px rgba(6, 8, 24, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s;
+}
+.deck.is-hidden { transform: translateY(140%); opacity: 0; pointer-events: none; }
+.deck__platter {
+  position: relative; width: 150px; height: 150px; border-radius: 8px;
+  background: linear-gradient(145deg, #d9d6cf, #a9a59c); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+.deck__record {
+  position: absolute; left: 8px; top: 8px; width: 122px; height: 122px; border-radius: 50%;
+  background:
+    conic-gradient(from 30deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.12) 8%, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.1) 58%, rgba(255, 255, 255, 0) 70%),
+    repeating-radial-gradient(circle, #121212 0 1px, #222 1px 2.5px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.deck__label {
+  position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: var(--vn-orange) center / cover; box-shadow: 0 0 0 2px #0c0c0c;
+}
+.deck__label::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #ddd; }
+.deck.is-playing .deck__label { animation: spin 1.8s linear infinite; }
+.deck__arm { position: absolute; right: 8px; top: 10px; width: 20px; height: 110px; transform-origin: 10px 10px; transform: rotate(-24deg); transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.deck.is-playing .deck__arm { transform: rotate(4deg); }
+.deck__pivot { position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #8f8a80); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4); }
+.deck__tube { position: absolute; left: 8px; top: 10px; width: 4px; height: 86px; border-radius: 2px; background: linear-gradient(90deg, #f2f0ea, #9d988e); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.35); }
+.deck__head { position: absolute; left: 3px; top: 92px; width: 14px; height: 18px; border-radius: 3px; background: var(--vn-ink); box-shadow: 1px 2px 3px rgba(0, 0, 0, 0.4); }
+.deck__side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.deck__screen { width: 220px; height: 124px; border-radius: 6px; overflow: hidden; background: #0c0c0c; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5); }
+.deck__screen iframe { width: 100%; height: 100%; display: block; }
+.deck__screen--local { display: grid; place-items: center; font: 11px 'CR Mono', monospace; letter-spacing: 0.14em; text-transform: uppercase; color: var(--vn-cream-dim); }
+.deck__lcd {
+  display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 4px;
+  background: #1b1309; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6); overflow: hidden;
+  font: 11px 'CR Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: #ffb46b;
+  text-shadow: 0 0 6px rgba(255, 140, 60, 0.6);
+}
+.deck__title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.deck__live { flex: none; padding: 1px 4px; border-radius: 2px; background: #ff4f3d; color: #1b1309; text-shadow: none; font-weight: 700; }
+.deck__progress { display: flex; align-items: center; gap: 6px; font: 10px 'CR Mono', monospace; color: rgba(243, 234, 215, 0.75); }
+.deck__progress input { flex: 1; min-width: 0; }
+.deck__keys { display: flex; align-items: center; gap: 5px; }
+.key {
+  display: grid; place-items: center; width: 34px; height: 30px; border: none; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(180deg, #f6f1e4, #cfc7b4); color: #2a2218; font-size: 14px;
+  box-shadow: 0 3px 0 #8a8170, 0 4px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.key:active { transform: translateY(3px); box-shadow: 0 0 0 #8a8170, 0 1px 2px rgba(0, 0, 0, 0.35); }
+.key--main { width: 42px; background: linear-gradient(180deg, #ff9a64, var(--vn-orange)); box-shadow: 0 3px 0 #b44c1d, 0 4px 6px rgba(0, 0, 0, 0.35); }
+.key--main:active { box-shadow: 0 0 0 #b44c1d; }
+.key--ghost { background: transparent; color: rgba(243, 234, 215, 0.7); box-shadow: none; width: 28px; }
+.key--ghost:hover { color: #fff; }
+.key--ghost:active { box-shadow: none; }
+.deck__vol { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; color: rgba(243, 234, 215, 0.75); font-size: 13px; }
+.deck__vol input { width: 100%; min-width: 0; }
+.deck input[type='range'] { accent-color: var(--vn-orange); height: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .disc, .disc__label, .deck__label, .single__disc, .tl__spin, .panel.panel--obj_vinilos { animation: none !important; }
+  .deck__arm { transition: none; }
+}

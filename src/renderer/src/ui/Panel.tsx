@@ -1,7 +1,7 @@
 import { useEffect, type ComponentType } from 'react'
 import { getRoomObject, ROOM_OBJECTS, type ObjectId } from '../objectRegistry'
 import { useRoom, type PanelId } from '../stores/useRoom'
-import { MusicModule } from '../modules/music/MusicModule'
+import { MusicModule, SleeveDisc } from '../modules/music/MusicModule'
 import { BoardModule } from '../modules/board/BoardModule'
 import { RestModule } from '../modules/rest/RestModule'
 import { LibraryModule } from '../modules/library/LibraryModule'
@@ -15,8 +15,9 @@ import { AchievementsModule } from '../modules/achievements/AchievementsModule'
 import { SettingsModule } from '../modules/settings/SettingsModule'
 
 type Size = 'side' | 'wide' | 'full'
-const MODULES: Record<PanelId, { C: ComponentType; size: Size }> = {
-  obj_vinilos: { C: MusicModule, size: 'wide' },
+// decor: piezas que asoman fuera del panel (p. ej. el disco que sale de la funda)
+const MODULES: Record<PanelId, { C: ComponentType; size: Size; decor?: ComponentType }> = {
+  obj_vinilos: { C: MusicModule, size: 'wide', decor: SleeveDisc },
   obj_tablero: { C: BoardModule, size: 'full' },
   obj_cama: { C: RestModule, size: 'wide' },
   obj_libreria: { C: LibraryModule, size: 'wide' },
@@ -69,14 +70,15 @@ export function Panel(): React.JSX.Element | null {
   }, [open, close])
 
   if (!active) return null
-  const { C, size } = MODULES[active]
+  const { C, size, decor: Decor } = MODULES[active]
   const head =
     active === 'ajustes'
       ? { label: 'Creative Room', module: 'Ajustes' }
       : (({ label, module }) => ({ label, module }))(getRoomObject(active as ObjectId))
 
   return (
-    <aside key={active} className={`panel panel--${size}`} role="dialog" aria-label={head.module}>
+    <aside key={active} className={`panel panel--${size} panel--${active}`} role="dialog" aria-label={head.module}>
+      {Decor && <Decor />}
       <header className="panel__header">
         <div>
           <p className="panel__eyebrow">{head.label}</p>
