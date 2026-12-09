@@ -1,0 +1,12 @@
+node_modules/
+out/
+dist/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Blender: copias de respaldo automáticas
+*.blend1
+*.blend2

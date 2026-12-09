@@ -1,0 +1,77 @@
+# Creative Room
+
+Una habitación isométrica en 3D para Windows donde cada objeto abre una herramienta creativa o de descanso.
+
+> Estado: **fase 0**, la base técnica. La habitación todavía usa bloques provisionales mientras se termina el modelo detallado en Blender.
+
+## Objetos y módulos
+
+| Objeto | Módulo |
+| --- | --- |
+| Vinilos | Música con YouTube, radios lofi y música local |
+| Tablero | Bocetos con Excalidraw y post-its |
+| Cama | Pomodoro, respiración, sonidos ambientales, Solitario Nocturno y Escuadrón Anti-Distracciones |
+| Librería | Lluvia de ideas, generador de briefs, colecciones y paletas de color |
+| Monitor | Tareas y modo enfoque |
+| Lámpara | Modo día / noche |
+| Reloj | Calendario, alarmas y recordatorios |
+| Plantas | Hábitos |
+| Ventana | Clima y hora del día |
+| Cámara | Galería de trabajos |
+| Figuritas | Logros y estadísticas |
+
+## Tecnología
+
+Electron · React · TypeScript · Three.js con React Three Fiber · Zustand · Blender para el modelado.
+Todo es gratuito y de código abierto. El proyecto no tiene ningún costo.
+
+## Cómo ejecutarlo
+
+Requisitos: [Node.js](https://nodejs.org) 22 o más reciente y Git.
+
+```bash
+git clone https://github.com/Juxnda/Creative-Room.git
+cd Creative-Room
+npm install
+npm run dev
+```
+
+Otros comandos:
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Abre la app en modo desarrollo, con recarga automática |
+| `npm run build` | Compila la app |
+| `npm run typecheck` | Revisa los tipos de TypeScript |
+| `npm run dist` | Genera el instalador `.exe` para Windows en `dist/` |
+
+## Controles
+
+- Pasa el mouse sobre un objeto para resaltarlo y haz clic para abrir su módulo.
+- Teclas `1`–`9`: abren los objetos directamente.
+- `Esc` o clic en el fondo: cierra el panel.
+- Arrastra con el mouse para girar un poco la vista y usa la rueda para acercar.
+
+## Estructura
+
+```
+src/
+  main/        proceso principal de Electron (ventana, protocolo app://)
+  preload/     puente seguro entre la ventana y el sistema
+  renderer/    interfaz en React
+    src/scene/        escena 3D
+    src/ui/           paneles
+    src/stores/       estado global
+    src/objectRegistry.ts   objeto 3D → módulo
+blender/       archivos fuente de Blender
+assets/        modelos exportados, audio y datos
+docs/          plan del proyecto
+```
+
+## Privacidad
+
+La app no tiene cuentas ni recopila datos. Todo se guarda en tu PC. Solo se conectará a YouTube (búsquedas), Open-Meteo (clima) y GitHub (actualizaciones).
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE).
