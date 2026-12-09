@@ -1,7 +1,7 @@
 import { useEffect, type ComponentType } from 'react'
 import { getRoomObject, ROOM_OBJECTS, type ObjectId } from '../objectRegistry'
 import { useRoom, type PanelId } from '../stores/useRoom'
-import { MusicModule, SleeveDisc } from '../modules/music/MusicModule'
+import { MusicModule, Tonearm } from '../modules/music/MusicModule'
 import { BoardModule } from '../modules/board/BoardModule'
 import { RestModule } from '../modules/rest/RestModule'
 import { LibraryModule } from '../modules/library/LibraryModule'
@@ -17,7 +17,7 @@ import { SettingsModule } from '../modules/settings/SettingsModule'
 type Size = 'side' | 'wide' | 'full'
 // decor: piezas que asoman fuera del panel (p. ej. el disco que sale de la funda)
 const MODULES: Record<PanelId, { C: ComponentType; size: Size; decor?: ComponentType }> = {
-  obj_vinilos: { C: MusicModule, size: 'wide', decor: SleeveDisc },
+  obj_vinilos: { C: MusicModule, size: 'wide', decor: Tonearm },
   obj_tablero: { C: BoardModule, size: 'full' },
   obj_cama: { C: RestModule, size: 'wide' },
   obj_libreria: { C: LibraryModule, size: 'wide' },

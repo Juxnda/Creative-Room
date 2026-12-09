@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { DotsSixVertical, MagnifyingGlass, Play, Plus, Shuffle, Trash, VinylRecord, X } from '@phosphor-icons/react'
+import { ArrowRight, Broadcast, DotsSixVertical, MagnifyingGlass, MusicNote, MusicNotes, Play, Plus, Shuffle, Trash, VinylRecord, X, type Icon } from '@phosphor-icons/react'
 import { useMusic, useSettings, type Track } from '../../stores/data'
 import { useRoom } from '../../stores/useRoom'
 import { ConfirmButton, InlineEdit } from '../../ui/kit'
@@ -9,11 +9,11 @@ import './vinilos.css'
 // Panel de música con forma de funda de disco: cada pestaña es un "lado" del vinilo.
 type Tab = 'buscar' | 'listas' | 'radios' | 'local'
 const DAY = 24 * 3600 * 1000
-const SIDES: { id: Tab; letter: string; label: string }[] = [
-  { id: 'buscar', letter: 'A', label: 'YouTube' },
-  { id: 'listas', letter: 'B', label: 'Mis listas' },
-  { id: 'radios', letter: 'C', label: 'Radios' },
-  { id: 'local', letter: 'D', label: 'Mi música' }
+const SIDES: { id: Tab; letter: string; label: string; icon: Icon }[] = [
+  { id: 'buscar', letter: 'A', label: 'YouTube', icon: VinylRecord },
+  { id: 'listas', letter: 'B', label: 'Mis listas', icon: MusicNotes },
+  { id: 'radios', letter: 'C', label: 'Radios', icon: Broadcast },
+  { id: 'local', letter: 'D', label: 'Mi música', icon: MusicNote }
 ]
 
 export function MusicModule(): React.JSX.Element {
@@ -21,11 +21,10 @@ export function MusicModule(): React.JSX.Element {
   const side = SIDES.find((s) => s.id === tab)!
   return (
     <div className="sleeve">
-      <div className="sleeve__print" aria-hidden />
       <nav className="sides" role="tablist">
         {SIDES.map((s) => (
           <button key={s.id} role="tab" aria-selected={tab === s.id} className={`side ${tab === s.id ? 'is-active' : ''}`} onClick={() => setTab(s.id)}>
-            <span className="side__letter">{s.letter}</span>
+            <s.icon className="side__icon" weight={tab === s.id ? 'fill' : 'regular'} />
             <span className="side__label">{s.label}</span>
           </button>
         ))}
@@ -40,15 +39,49 @@ export function MusicModule(): React.JSX.Element {
   )
 }
 
-/** El vinilo que asoma por el borde izquierdo de la funda; gira mientras suena algo. */
-export function SleeveDisc(): React.JSX.Element {
-  const playing = usePlayer((s) => s.playing)
-  const thumb = usePlayer((s) => (s.source === 'youtube' ? s.queue[s.index]?.thumb : undefined))
+/** Brazo de tocadiscos dibujado en la esquina de la funda (decoración). */
+export function Tonearm(): React.JSX.Element {
   return (
-    <div className="disc-slot" aria-hidden>
-      <div className={`disc ${playing ? 'is-spinning' : ''}`}>
-        <div className="disc__label" style={thumb ? { backgroundImage: `url(${thumb})` } : undefined} />
+    <svg className="tonearm" viewBox="0 0 220 240" aria-hidden>
+      <defs>
+        <linearGradient id="arm-metal" x1="0" x2="1">
+          <stop offset="0" stopColor="#8d8aa3" />
+          <stop offset=".45" stopColor="#f1eef8" />
+          <stop offset="1" stopColor="#6f6b86" />
+        </linearGradient>
+        <linearGradient id="arm-head" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#3a3748" />
+          <stop offset="1" stopColor="#141320" />
+        </linearGradient>
+      </defs>
+      <circle cx="205" cy="-6" r="34" fill="#16142b" />
+      <circle cx="205" cy="-6" r="20" fill="url(#arm-metal)" />
+      <path d="M200 10 C 170 70, 120 120, 70 150" stroke="#0b0a16" strokeOpacity=".45" strokeWidth="14" fill="none" strokeLinecap="round" transform="translate(6 8)" />
+      <path d="M200 10 C 170 70, 120 120, 70 150" stroke="url(#arm-metal)" strokeWidth="9" fill="none" strokeLinecap="round" />
+      <g transform="translate(70 150) rotate(36)">
+        <rect x="-26" y="-16" width="46" height="34" rx="6" fill="url(#arm-head)" />
+        <rect x="-20" y="14" width="30" height="12" rx="3" fill="#2a2838" />
+        <rect x="-14" y="22" width="18" height="6" rx="2" fill="#d9d5e6" />
+        <rect x="-22" y="-10" width="38" height="4" rx="2" fill="#ffffff" fillOpacity=".12" />
+      </g>
+    </svg>
+  )
+}
+
+/** Ilustración del inserto vacío: un vinilo con trazos de pincel. */
+function RecordArt(): React.JSX.Element {
+  return (
+    <div className="record-art" aria-hidden>
+      <svg className="record-art__brush" viewBox="0 0 400 260" preserveAspectRatio="none">
+        <path d="M60 230 C 90 160, 150 120, 210 40 M40 210 C 100 150, 130 90, 230 20 M80 250 C 130 190, 170 150, 260 60" stroke="#ff8a3d" strokeWidth="14" strokeLinecap="round" fill="none" opacity=".85" />
+        <path d="M300 250 C 330 210, 360 190, 400 150 M320 260 C 350 230, 380 210, 400 190" stroke="#6b55c9" strokeWidth="18" strokeLinecap="round" fill="none" opacity=".75" />
+      </svg>
+      <div className="record-art__disc">
+        <span />
       </div>
+      <svg className="record-art__sound" viewBox="0 0 80 80">
+        <path d="M20 8 L28 30 M44 4 L40 28 M64 16 L50 34 M70 40 L52 44" stroke="#1d1a3d" strokeWidth="5" strokeLinecap="round" />
+      </svg>
     </div>
   )
 }
@@ -167,8 +200,8 @@ function Search({ letter }: { letter: string }): React.JSX.Element {
       >
         <MagnifyingGlass weight="bold" className="dymo__icon" />
         <input className="dymo__input" placeholder="Busca o pega un enlace" value={q} onChange={(e) => setQ(e.target.value)} autoFocus spellCheck={false} />
-        <button className="sticker" disabled={state === 'loading'}>
-          {state === 'loading' ? '…' : 'Buscar'}
+        <button className="sticker" disabled={state === 'loading'} aria-label="Buscar" title="Buscar">
+          {state === 'loading' ? <span className="sticker__dots">…</span> : <ArrowRight weight="bold" />}
         </button>
       </form>
       {state === 'error' && (
@@ -201,9 +234,13 @@ function Search({ letter }: { letter: string }): React.JSX.Element {
         </>
       ) : (
         state === 'idle' && (
-          <div className="liner-note liner-note--empty">
-            <h3>¿Qué suena hoy?</h3>
-            <p>Pega el enlace de un video o, con tu clave de YouTube, busca por nombre. Las búsquedas se recuerdan 24 horas para cuidar tu cuota.</p>
+          <div className="insert">
+            <div className="insert__text">
+              <h3>¿Qué suena hoy?</h3>
+              <p>Pega el enlace de un video o, con tu clave de YouTube, busca por nombre. Las búsquedas se recuerdan 24 horas para cuidar tu cuota.</p>
+              <span className="insert__rule" />
+            </div>
+            <RecordArt />
           </div>
         )
       )}
