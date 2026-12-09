@@ -51,8 +51,7 @@ interface Music {
   addMinutes: (m: number) => void
 }
 const DEFAULT_RADIOS: Radio[] = [
-  { id: 'lofi-girl', name: 'Lofi Girl · beats para estudiar', videoId: 'jfKfPfyJRdk' },
-  { id: 'piano', name: 'Lofi Girl · piano tranquilo', videoId: 'nWjC1RnLYbM' },
+  { id: 'lofi-girl', name: 'Lofi Girl · beats para estudiar', videoId: 'rFZHOHl-L8A' },
   { id: 'synthwave', name: 'Lofi Girl · synthwave', videoId: '4xDzrJKXOOY' }
 ]
 export const useMusic = create<Music>()(
@@ -94,7 +93,17 @@ export const useMusic = create<Music>()(
         }),
       addMinutes: (m) => set((s) => ({ minutesListened: s.minutesListened + m }))
     }),
-    opts<Music>('music')
+    {
+      ...opts<Music>('music', 2),
+      // v2: las transmisiones de Lofi Girl cambiaron de enlace
+      migrate: (state) => {
+        const s = state as Music
+        const dead = new Set(['jfKfPfyJRdk', 'nWjC1RnLYbM'])
+        const radios = (s.radios ?? []).filter((r) => !dead.has(r.videoId))
+        for (const r of DEFAULT_RADIOS) if (!radios.some((x) => x.videoId === r.videoId)) radios.unshift(r)
+        return { ...s, radios }
+      }
+    }
   )
 )
 

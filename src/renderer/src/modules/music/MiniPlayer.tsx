@@ -167,10 +167,10 @@ export function MiniPlayer(): React.JSX.Element | null {
       <audio ref={audioEl} onEnded={() => usePlayer.getState().next()} hidden />
       <div className="mini__body">
         <div className="mini__title" title={title}>
-          {p.live && <span className="badge badge--live">EN VIVO</span>} {title || 'Nada sonando'}
+          {(p.live || progress.d >= 12 * 3600) && <span className="badge badge--live">EN VIVO</span>} {title || 'Nada sonando'}
         </div>
         {error && <div className="mini__error">{error}</div>}
-        {!p.live && (
+        {!p.live && progress.d < 12 * 3600 && (
           <div className="mini__progress">
             <span>{fmt(progress.t)}</span>
             <input type="range" min={0} max={Math.max(1, progress.d)} value={progress.t} onChange={(e) => playerControls.seek?.(Number(e.target.value))} />
