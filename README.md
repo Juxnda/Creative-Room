@@ -2,7 +2,9 @@
 
 Una habitación isométrica en 3D para Windows donde cada objeto abre una herramienta creativa o de descanso.
 
-> Estado: **fase 0**, la base técnica. La habitación todavía usa bloques provisionales mientras se termina el modelo detallado en Blender.
+> Estado: **habitación 3D terminada**. El modelo detallado de Blender ya corre en la app con iluminación horneada de noche y de día. Los módulos de cada objeto son el siguiente paso.
+
+![Creative Room de noche](blender/renders/iluminacion_noche.png)
 
 ## Objetos y módulos
 
@@ -47,7 +49,8 @@ Otros comandos:
 
 ## Controles
 
-- Pasa el mouse sobre un objeto para resaltarlo y haz clic para abrir su módulo.
+- Pasa el mouse sobre un objeto para resaltarlo y haz clic para abrir su módulo. La cámara viaja hasta el objeto.
+- Clic en la lámpara de la mesa de noche: cambia entre día y noche.
 - Teclas `1`–`9`: abren los objetos directamente.
 - `Esc` o clic en el fondo: cierra el panel.
 - Arrastra con el mouse para girar un poco la vista y usa la rueda para acercar.
@@ -63,10 +66,19 @@ src/
     src/ui/           paneles
     src/stores/       estado global
     src/objectRegistry.ts   objeto 3D → módulo
-blender/       archivos fuente de Blender
-assets/        modelos exportados, audio y datos
+src/renderer/public/
+  models/room.glb      habitación exportada (Draco)
+  lightmaps/           luz horneada de noche y de día (WEBP)
+  draco/               decodificador Draco local
+blender/       archivo fuente de Blender, renders y guía de exportación
+tools/         scripts del horneado
+assets/        audio y datos
 docs/          plan del proyecto
 ```
+
+## Cómo se ve tan bien sin trabarse
+
+La iluminación se calcula una sola vez en Blender (Cycles) y se guarda en texturas. La app solo las muestra, así que corre fluida incluso en laptops sin tarjeta gráfica dedicada. El proceso completo está en [`blender/README.md`](blender/README.md).
 
 ## Privacidad
 

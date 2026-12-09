@@ -10,3 +10,8 @@ Thumbs.db
 # Blender: copias de respaldo automáticas
 *.blend1
 *.blend2
+
+# Horneado: capas intermedias (se regeneran desde Blender)
+blender/bake_raw/
+blender/bake_final/
+blender/creative_room_export.blend

@@ -6,8 +6,10 @@ import { useRoom } from '../stores/useRoom'
 // En la fase 0 cada módulo es un espacio reservado con su descripción.
 export function Panel(): React.JSX.Element | null {
   const active = useRoom((s) => s.active)
+  const mode = useRoom((s) => s.mode)
   const open = useRoom((s) => s.open)
   const close = useRoom((s) => s.close)
+  const toggleMode = useRoom((s) => s.toggleMode)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -34,7 +36,13 @@ export function Panel(): React.JSX.Element | null {
         </button>
       </header>
       <p className="panel__body">{object.description}</p>
-      <p className="panel__hint">Módulo en construcción.</p>
+      {object.id === 'obj_lampara' ? (
+        <button className="panel__action" onClick={toggleMode}>
+          {mode === 'night' ? 'Encender el día' : 'Volver a la noche'}
+        </button>
+      ) : (
+        <p className="panel__hint">Módulo en construcción.</p>
+      )}
     </aside>
   )
 }

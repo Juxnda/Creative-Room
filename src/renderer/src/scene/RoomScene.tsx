@@ -1,64 +1,126 @@
-import { Canvas } from '@react-three/fiber'
-import { ContactShadows, OrbitControls, OrthographicCamera } from '@react-three/drei'
-import { ROOM_OBJECTS } from '../objectRegistry'
+import { Suspense, useCallback, useEffect, useRef } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { ContactShadows, OrbitControls, OrthographicCamera, useProgress } from '@react-three/drei'
+import { Bloom, EffectComposer } from '@react-three/postprocessing'
+import { Box3, Color, Vector3, type Object3D, type OrthographicCamera as OrthoCam } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import gsap from 'gsap'
 import { useRoom } from '../stores/useRoom'
-import { Interactable } from './Interactable'
+import { RoomModel } from './RoomModel'
 
-const ROOM = 4 // metros
-const WALL_H = 2.6
-const WALL_T = 0.12
+// Cámara isométrica: la misma posición y dirección que la cámara de Blender (Camera_Iso).
+const CAM_POS = new Vector3(-9.5, 8.6, 9.5)
+const HOME_TARGET = new Vector3(0.2, 1.0, -0.2)
+const VIEW_SIZE = 8.6 // metros visibles en el lado más corto de la ventana
+const BG = { night: new Color('#1d1a3a'), day: new Color('#bdb8d2') }
+// las transiciones siguen el reloj real aunque un cuadro tarde (p. ej. al cargar texturas)
+gsap.ticker.lagSmoothing(0)
 
-// Escena provisional de la fase 0: el cascarón de la habitación y un bloque por objeto.
-// Se reemplaza por room.glb cuando el modelo de Blender esté listo.
-export function RoomScene(): React.JSX.Element {
-  const close = useRoom((s) => s.close)
+function CameraRig({ root }: { root: React.RefObject<Object3D | null> }): React.JSX.Element {
+  const controls = useRef<OrbitControlsImpl>(null)
+  const { camera, size } = useThree()
+  const active = useRoom((s) => s.active)
+  const baseZoom = Math.min(size.width, size.height) / VIEW_SIZE
+
+  useEffect(() => {
+    const cam = camera as OrthoCam
+    const ctl = controls.current
+    if (!ctl) return
+    let target = HOME_TARGET.clone()
+    let zoom = baseZoom
+    const obj = active ? root.current?.getObjectByName(active) : null
+    if (obj) {
+      const box = new Box3().setFromObject(obj)
+      target = box.getCenter(new Vector3())
+      const extent = box.getSize(new Vector3()).length()
+      zoom = Math.min(baseZoom * 3.2, Math.max(baseZoom * 1.4, Math.min(size.width, size.height) / (extent * 2.4)))
+      // dejar espacio al panel de la derecha
+      target.add(new Vector3(0.35, 0, 0.35).multiplyScalar(extent * 0.35))
+    }
+    const offset = CAM_POS.clone().sub(HOME_TARGET)
+    const state = { tx: ctl.target.x, ty: ctl.target.y, tz: ctl.target.z, zoom: cam.zoom }
+    const tween = gsap.to(state, {
+      tx: target.x, ty: target.y, tz: target.z, zoom, duration: 0.8, ease: 'power2.inOut',
+      onUpdate: () => {
+        ctl.target.set(state.tx, state.ty, state.tz)
+        cam.position.copy(ctl.target).add(offset)
+        cam.zoom = state.zoom
+        cam.updateProjectionMatrix()
+        ctl.update()
+      }
+    })
+    return () => {
+      tween.kill()
+    }
+  }, [active, baseZoom, camera, root, size.height, size.width])
 
   return (
-    <Canvas shadows dpr={[1, 2]} onPointerMissed={close}>
-      <color attach="background" args={['#1c1a33']} />
-      <OrthographicCamera makeDefault position={[-7, 6.5, 7]} zoom={110} near={0.1} far={100} />
+    <>
+      <OrthographicCamera makeDefault position={CAM_POS.toArray()} zoom={baseZoom} near={0.1} far={60} />
       <OrbitControls
-        target={[0, 0.9, 0]}
+        ref={controls}
+        target={HOME_TARGET.toArray()}
         enablePan={false}
-        minZoom={80}
-        maxZoom={220}
-        minPolarAngle={Math.PI / 4}
-        maxPolarAngle={Math.PI / 3}
-        minAzimuthAngle={-Math.PI / 4 - 0.45}
-        maxAzimuthAngle={-Math.PI / 4 + 0.45}
+        enableDamping={false}
+        enableRotate={!active}
+        enableZoom={!active}
+        minZoom={baseZoom * 0.8}
+        maxZoom={baseZoom * 3.2}
+        minPolarAngle={Math.PI / 4.2}
+        maxPolarAngle={Math.PI / 2.9}
+        minAzimuthAngle={-Math.PI / 4 - 0.4}
+        maxAzimuthAngle={-Math.PI / 4 + 0.4}
       />
+    </>
+  )
+}
 
-      <ambientLight intensity={0.35} color="#8a86ff" />
-      <directionalLight
-        position={[-3, 6, 4]}
-        intensity={1.1}
-        color="#ffe3c2"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-      />
-      <pointLight position={[-0.05, 1.1, -1.6]} intensity={4} distance={4} color="#ffb85c" />
+function Background(): React.JSX.Element {
+  const { scene } = useThree()
+  const mode = useRoom((s) => s.mode)
+  useEffect(() => {
+    if (!(scene.background instanceof Color)) scene.background = BG.night.clone()
+    const bg = scene.background as Color
+    const from = bg.clone()
+    const state = { t: 0 }
+    const tween = gsap.to(state, {
+      t: 1, duration: 1.2, ease: 'power2.inOut',
+      onUpdate: () => bg.lerpColors(from, BG[mode], state.t)
+    })
+    return () => {
+      tween.kill()
+    }
+  }, [mode, scene])
+  return <></>
+}
 
-      {/* Piso */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[ROOM, ROOM]} />
-        <meshStandardMaterial color="#b07a52" roughness={0.8} />
-      </mesh>
-      {/* Pared del fondo */}
-      <mesh position={[0, WALL_H / 2, -ROOM / 2 - WALL_T / 2]} receiveShadow>
-        <boxGeometry args={[ROOM + WALL_T * 2, WALL_H, WALL_T]} />
-        <meshStandardMaterial color="#d9d2ea" roughness={0.95} />
-      </mesh>
-      {/* Pared derecha */}
-      <mesh position={[ROOM / 2 + WALL_T / 2, WALL_H / 2, 0]} receiveShadow>
-        <boxGeometry args={[WALL_T, WALL_H, ROOM]} />
-        <meshStandardMaterial color="#cfc7e3" roughness={0.95} />
-      </mesh>
+/** Aviso de carga fuera del canvas: se oculta cuando el modelo y sus mapas terminaron de cargar. */
+export function LoadingOverlay(): React.JSX.Element | null {
+  const { active, progress } = useProgress()
+  if (!active) return null
+  return <div className="loading loading--overlay">Preparando la habitación… {Math.round(progress)}%</div>
+}
 
-      {ROOM_OBJECTS.map((o) => (
-        <Interactable key={o.id} object={o} />
-      ))}
+export function RoomScene(): React.JSX.Element {
+  const close = useRoom((s) => s.close)
+  const root = useRef<Object3D | null>(null)
+  const onReady = useCallback((o: Object3D) => {
+    root.current = o
+  }, [])
 
-      <ContactShadows position={[0, 0.001, 0]} scale={ROOM} blur={2.5} opacity={0.45} far={2} />
+  return (
+    // flat: los mapas ya traen el tono de color aplicado, así que no se vuelve a aplicar
+    <Canvas flat dpr={[1, 2]} onPointerMissed={close} gl={{ antialias: true }}>
+      <Background />
+      <CameraRig root={root} />
+      <Suspense fallback={null}>
+        <RoomModel onReady={onReady} />
+        {/* sombras de contacto en tiempo real: siguen a los muebles en el modo editor */}
+        <ContactShadows position={[0, 0.03, 0]} scale={5.2} resolution={1024} blur={2.4} far={1.2} opacity={0.55} color="#1a1530" frames={1} />
+      </Suspense>
+      <EffectComposer>
+        <Bloom mipmapBlur luminanceThreshold={0.82} luminanceSmoothing={0.2} intensity={0.55} />
+      </EffectComposer>
     </Canvas>
   )
 }
